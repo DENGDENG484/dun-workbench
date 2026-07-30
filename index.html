@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>吨吨在忙 · 专属工作台</title>
+<style>
+/* ============ 全局变量 ============ */
+:root{
+  --bg:#f2f2f2;
+  --bg-card:#ffffff;
+  --bg-soft:#f9f9f9;
+  --ink-1:#1a1a1a;
+  --ink-2:#4a4a4a;
+  --ink-3:#8a8a8a;
+  --ink-4:#bdbdbd;
+  --line:#ebebeb;
+  --line-soft:#f2f2f2;
+  --accent:#7a8a99;
+  --accent-soft:#e6edf2;
+  --accent-2:#c9bba8;
+  --accent-2-soft:#f4efe8;
+  --ok:#6b8e7f;
+  --ok-soft:#e8f0ec;
+  --warn:#b08968;
+  --warn-soft:#f3ebe0;
+  --danger:#a06b6b;
+  --danger-soft:#f2e3e3;
+  --pink-soft:#f4e8ed;
+  --purple-soft:#ece4f0;
+  --radius:16px;
+  --radius-sm:12px;
+  --shadow:0 1px 8px rgba(0,0,0,0.04);
+  --shadow-card:0 2px 14px rgba(0,0,0,0.05);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Segoe UI",sans-serif;
+  background:var(--bg);color:var(--ink-1);font-size:14px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea,select{font-family:inherit;font-size:14px;outline:none;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--ink-4);border-radius:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ============ 欢迎首页 ============ */
+#welcomeScreen{
+  position:fixed;inset:0;z-index:900;
+  background:linear-gradient(165deg,#fafafa 0%,#f0f0f0 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 28px;animation:fadeIn .5s ease;
+}
+.welcome-icon{
+  width:72px;height:72px;border-radius:50%;background:#fff;
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  margin-bottom:20px;animation:bounce 2s ease infinite;box-shadow:var(--shadow);
+}
+.welcome-icon svg{width:36px;height:36px;stroke:var(--ink-1);stroke-width:1.5;}
+.welcome-title{font-size:30px;font-weight:700;letter-spacing:3px;margin-bottom:14px;color:var(--ink-1);}
+.welcome-date{font-size:15px;color:var(--ink-2);margin-bottom:8px;}
+.welcome-days{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--accent-soft);color:var(--accent);
+  padding:8px 18px;border-radius:20px;font-size:13px;font-weight:500;
+  margin-top:8px;margin-bottom:36px;
+}
+.welcome-enter-btn{
+  padding:14px 44px;background:var(--ink-1);color:#fff;
+  border-radius:30px;font-size:15px;letter-spacing:2px;transition:all .3s;
+}
+.welcome-enter-btn:active{transform:scale(0.97);}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+/* ============ 主应用容器 ============ */
+#app{display:none;height:100vh;height:100dvh;overflow:hidden;}
+#app.show{display:flex;}
+
+/* 左侧导航 */
+.sidebar{
+  width:72px;flex-shrink:0;background:var(--bg-card);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;
+  padding:14px 0 10px;overflow-y:auto;overflow-x:hidden;
+}
+.nav-logo{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg,var(--ink-1),var(--ink-2));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:700;margin-bottom:14px;flex-shrink:0;
+}
+.nav-item{
+  width:60px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  border-radius:12px;color:var(--ink-3);transition:all .25s;
+  margin-bottom:4px;flex-shrink:0;position:relative;
+}
+.nav-item .nav-icon{width:20px;height:20px;display:flex;align-items:center;justify-content:center;}
+.nav-item .nav-icon svg{width:20px;height:20px;stroke:var(--ink-3);stroke-width:1.5;transition:stroke .25s;}
+.nav-item .nav-label{font-size:9px;text-align:center;line-height:1.2;letter-spacing:0.5px;}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);}
+.nav-item.active .nav-icon svg{stroke:var(--accent);}
+.nav-item.active::before{
+  content:'';position:absolute;left:-0px;top:50%;transform:translateY(-50%);
+  width:3px;height:22px;background:var(--accent);border-radius:0 3px 3px 0;
+}
+
+/* 右侧内容区 */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--bg);}
+.content{display:none;padding:16px 16px 80px;animation:slideIn .3s ease;}
+.content.active{display:block;}
+@keyframes slideIn{from{opacity:0;transform:translateX(8px);}to{opacity:1;transform:translateX(0);}}
+
+.page-header{margin-bottom:16px;}
+.page-title{font-size:20px;font-weight:700;letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+.page-title svg{width:22px;height:22px;stroke:var(--ink-1);stroke-width:1.5;}
+.page-sub{font-size:12px;color:var(--ink-3);margin-top:2px;}
+
+/* ============ 通用组件 ============ */
+.card{
+  background:var(--bg-card);border-radius:var(--radius);
+  padding:18px;margin-bottom:14px;box-shadow:var(--shadow-card);
+}
+.card-title{
+  font-size:14px;font-weight:600;color:var(--ink-1);
+  display:flex;align-items:center;gap:8px;margin-bottom:14px;
+}
+.card-title .ct-icon{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;}
+.card-title .ct-icon svg{width:16px;height:16px;stroke:var(--accent);stroke-width:1.5;}
+.card-title .ct-line{flex:1;height:1px;background:var(--line);}
+
+.input{
+  width:100%;height:42px;background:var(--bg-soft);
+  border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:0 14px;color:var(--ink-1);transition:all .2s;
+}
+.input:focus{border-color:var(--accent);background:#fff;}
+textarea.input{height:auto;padding:12px 14px;resize:vertical;line-height:1.6;min-height:80px;}
+select.input{padding:0 14px;}
+.label{font-size:12px;color:var(--ink-3);margin-bottom:6px;display:block;}
+.btn{
+  height:38px;padding:0 18px;background:var(--ink-1);color:#fff;
+  border-radius:var(--radius-sm);font-size:13px;letter-spacing:0.5px;
+  transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:active{transform:scale(0.97);}
+.btn-outline{background:transparent;color:var(--ink-1);border:1.5px solid var(--line);}
+.btn-outline:active{background:var(--bg-soft);}
+.btn-accent{background:var(--accent);}
+.btn-sm{height:32px;padding:0 14px;font-size:12px;}
+.btn-block{width:100%;}
+.btn svg{width:14px;height:14px;stroke:#fff;stroke-width:1.8;}
+.btn-outline svg{stroke:var(--ink-1);}
+.tag{
+  display:inline-flex;align-items:center;
+  padding:4px 10px;border-radius:20px;font-size:11px;
+  background:var(--bg-soft);color:var(--ink-2);border:1px solid var(--line);
+}
+.tag-accent{background:var(--accent-soft);color:var(--accent);border-color:transparent;}
+.tag-warn{background:var(--accent-2-soft);color:var(--warn);border-color:transparent;}
+.tag-danger{background:var(--danger-soft);color:var(--danger);border-color:transparent;}
+.tag-ok{background:var(--ok-soft);color:var(--ok);border-color:transparent;}
+.tag-pink{background:var(--pink-soft);color:#a06078;border-color:transparent;}
+.tag-purple{background:var(--purple-soft);color:#7b6da0;border-color:transparent;}
+
+.progress{height:8px;background:var(--line-soft);border-radius:4px;overflow:hidden;}
+.progress-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),#9aaab9);transition:width .5s;}
+.progress-bar.ok{background:linear-gradient(90deg,var(--ok),#8bae9f);}
+.progress-bar.warn{background:linear-gradient(90deg,var(--warn),#cba88a);}
+.progress-bar.pink{background:linear-gradient(90deg,#a06078,#c0889a);}
+.progress-bar.purple{background:linear-gradient(90deg,#7b6da0,#a090c0);}
+
+.empty{text-align:center;color:var(--ink-4);font-size:13px;padding:24px 0;}
+.divider{height:1px;background:var(--line);margin:12px 0;}
+
+.row{display:flex;gap:10px;align-items:center;}
+.row.between{justify-content:space-between;}
+.row.wrap{flex-wrap:wrap;}
+.col{display:flex;flex-direction:column;gap:8px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;}
+
+/* 勾选框 */
+.check-item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:12px;background:var(--bg-soft);border-radius:var(--radius-sm);
+  margin-bottom:8px;border:1px solid var(--line);
+}
+.check-box{
+  width:20px;height:20px;border:2px solid var(--ink-4);border-radius:6px;
+  flex-shrink:0;margin-top:1px;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+}
+.check-box svg{width:12px;height:12px;stroke:#fff;stroke-width:2.5;display:none;}
+.check-item.done .check-box{background:var(--accent);border-color:var(--accent);}
+.check-item.done .check-box svg{display:block;}
+.check-item.done .check-text{text-decoration:line-through;color:var(--ink-3);}
+.check-text{flex:1;font-size:13px;line-height:1.5;}
+.check-del{color:var(--ink-4);font-size:18px;padding:0 4px;line-height:1;}
+
+/* 数据方块 */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.stat-box{
+  background:var(--bg-soft);border-radius:var(--radius-sm);padding:14px;
+  text-align:center;border:1px solid var(--line);
+}
+.stat-num{font-size:24px;font-weight:700;color:var(--ink-1);}
+.stat-num.accent{color:var(--accent);}
+.stat-num.ok{color:var(--ok);}
+.stat-num.danger{color:var(--danger);}
+.stat-label{font-size:11px;color:var(--ink-3);margin-top:4px;}
+
+/* emoji选择 */
+.emoji-picker{display:flex;flex-wrap:wrap;gap:8px;}
+.emoji-btn{
+  width:40px;height:40px;border-radius:10px;
+  background:var(--bg-soft);border:1px solid var(--line);
+  font-size:20px;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;cursor:pointer;
+}
+.emoji-btn.selected{background:var(--accent-soft);border-color:var(--accent);transform:scale(1.05);}
+
+/* 时间线 */
+.timeline{position:relative;padding-left:20px;}
+.timeline::before{content:'';position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--line);}
+.timeline-item{position:relative;margin-bottom:16px;}
+.timeline-item::before{content:'';position:absolute;left:-19px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--bg-card);border:2px solid var(--accent);}
+.timeline-date{font-size:11px;color:var(--accent);font-weight:600;}
+.timeline-content{font-size:13px;color:var(--ink-2);margin-top:2px;}
+
+/* 分类标签选择 */
+.cat-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;}
+.cat-tabs::-webkit-scrollbar{height:0;}
+.cat-tab{
+  padding:6px 14px;border-radius:20px;font-size:12px;
+  background:var(--bg-soft);color:var(--ink-3);border:1px solid var(--line);
+  white-space:nowrap;transition:all .2s;cursor:pointer;flex-shrink:0;
+}
+.cat-tab.active{background:var(--ink-1);color:#fff;border-color:var(--ink-1);}
+
+/* 列表项 */
+.list-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--line-soft);
+}
+.list-item:last-child{border-bottom:none;}
+.list-item-title{font-size:13px;font-weight:500;}
+.list-item-sub{font-size:11px;color:var(--ink-3);margin-top:2px;}
+
+/* AI分析区 */
+.ai-box{
+  background:linear-gradient(135deg,var(--accent-soft),var(--accent-2-soft));
+  border-radius:var(--radius);padding:16px;margin-bottom:14px;
+  border:1px solid var(--line);
+}
+.ai-title{font-size:13px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+.ai-title svg{width:14px;height:14px;stroke:var(--accent);stroke-width:1.5;}
+.ai-content{font-size:13px;color:var(--ink-2);line-height:1.7;}
+.ai-loading{display:flex;align-items:center;gap:8px;color:var(--ink-3);font-size:13px;}
+.ai-loading .dots{display:inline-flex;gap:3px;}
+.ai-loading .dots span{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:dot 1.2s infinite;}
+.ai-loading .dots span:nth-child(2){animation-delay:.2s;}
+.ai-loading .dots span:nth-child(3){animation-delay:.4s;}
+@keyframes dot{0%,60%,100%{opacity:0.3;}30%{opacity:1;}}
+
+/* 提醒横幅 */
+.banner{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 14px;border-radius:var(--radius-sm);margin-bottom:14px;font-size:12px;
+}
+.banner-accent{background:var(--accent-soft);color:var(--accent);}
+.banner-warn{background:var(--accent-2-soft);color:var(--warn);}
+.banner-danger{background:var(--danger-soft);color:var(--danger);}
+.banner svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;flex-shrink:0;}
+
+/* 记账列表 */
+.acc-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-soft);}
+.acc-icon{width:34px;height:34px;border-radius:10px;background:var(--bg-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
+.acc-info{flex:1;min-width:0;}
+.acc-cat{font-size:12px;color:var(--ink-3);}
+.acc-note{font-size:13px;}
+.acc-amount{font-size:14px;font-weight:600;}
+.acc-amount.in{color:var(--ok);}
+.acc-amount.out{color:var(--ink-1);}
+
+/* 日历面板 */
+.calendar{width:100%;}
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-bottom:8px;}
+.cal-header span{font-size:11px;color:var(--ink-3);padding:6px 0;}
+.cal-body{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;}
+.cal-day{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;font-size:13px;color:var(--ink-2);transition:all .2s;
+}
+.cal-day.today{background:var(--ink-1);color:#fff;font-weight:600;}
+.cal-day.other{color:var(--ink-4);}
+.cal-day.has-todo{background:var(--accent-soft);position:relative;}
+.cal-day.today.has-todo{background:var(--ink-1);}
+.cal-day.selected{border:2px solid var(--accent);}
+.cal-day.today.selected{border:2px solid rgba(255,255,255,0.6);}
+.cal-day .cal-dot{
+  position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:50%;background:var(--accent);
+}
+.cal-day.today .cal-dot{background:#fff;}
+.cal-month-label{font-size:13px;font-weight:600;margin-bottom:10px;text-align:center;}
+
+/* 热点榜单 */
+.hot-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-soft);}
+.hot-rank{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.hot-rank.top1{background:var(--danger);color:#fff;}
+.hot-rank.top2{background:var(--warn);color:#fff;}
+.hot-rank.top3{background:var(--accent);color:#fff;}
+.hot-rank.normal{background:var(--bg-soft);color:var(--ink-3);}
+.hot-info{flex:1;min-width:0;}
+.hot-title{font-size:13px;font-weight:500;}
+.hot-meta{font-size:11px;color:var(--ink-3);margin-top:2px;}
+.hot-heat{font-size:12px;color:var(--danger);font-weight:600;white-space:nowrap;}
+
+/* 排期卡片 */
+.schedule-item{
+  display:flex;align-items:center;gap:10px;padding:12px;
+  background:var(--bg-soft);border-radius:var(--radius-sm);
+  margin-bottom:8px;border:1px solid var(--line);
+}
+.schedule-date{
+  width:48px;text-align:center;flex-shrink:0;
+}
+.schedule-date .sd-day{font-size:22px;font-weight:700;line-height:1;}
+.schedule-date .sd-month{font-size:10px;color:var(--ink-3);}
+
+/* 弹窗提示 */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  background:rgba(26,26,26,0.92);color:#fff;
+  padding:10px 20px;border-radius:20px;font-size:13px;
+  z-index:2000;opacity:0;transition:opacity .3s,bottom .3s;
+  pointer-events:none;
+}
+.toast.show{opacity:1;bottom:90px;}
+
+/* 运势 */
+.fortune-card{text-align:center;padding:10px 0;}
+.fortune-emoji{
+  width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,#fff,var(--accent-soft));
+  border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;
+  font-size:28px;margin-bottom:10px;color:var(--accent);
+}
+
+/* 行程卡片 */
+.schedule-card{
+  display:flex;align-items:center;gap:12px;padding:14px;
+  background:var(--bg-soft);border-radius:var(--radius-sm);
+  margin-bottom:10px;border:1px solid var(--line);
+}
+.schedule-time{font-size:14px;font-weight:700;color:var(--accent);min-width:48px;}
+.schedule-info{flex:1;}
+.schedule-info .si-title{font-size:13px;font-weight:500;}
+.schedule-info .si-desc{font-size:11px;color:var(--ink-3);margin-top:2px;}
+
+/* 进度指标行 */
+.metric-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.metric-label{font-size:12px;color:var(--ink-3);min-width:48px;}
+.metric-bar{flex:1;}
+.metric-val{font-size:12px;font-weight:600;min-width:36px;text-align:right;}
+
+@media (max-height:640px){
+  .sidebar{padding:8px 0;}
+  .nav-item{padding:7px 4px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 欢迎首页 ============ -->
+<div id="welcomeScreen" style="display:flex;">
+  <div class="welcome-icon">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>
+  </div>
+  <div class="welcome-title">欢迎吨吨</div>
+  <div class="welcome-date" id="welcomeDate">今日：xx月xx日</div>
+  <div class="welcome-days" id="welcomeDays">工作台已运行 XX 天</div>
+  <button class="welcome-enter-btn" onclick="enterApp()">进 入 工 作 台</button>
+</div>
+
+<!-- ============ 主应用 ============ -->
+<div id="app">
+  <!-- 左侧导航 -->
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-logo">吨</div>
+    <div class="nav-item active" data-page="about" onclick="switchPage('about')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="nav-label">关于我</span>
+    </div>
+    <div class="nav-item" data-page="plan" onclick="switchPage('plan')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span class="nav-label">每日计划</span>
+    </div>
+    <div class="nav-item" data-page="inspire" onclick="switchPage('inspire')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.5 1 2.3v1h6v-1c0-.8.3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg></span><span class="nav-label">选题灵感</span>
+    </div>
+    <div class="nav-item" data-page="review" onclick="switchPage('review')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg></span><span class="nav-label">内容复盘</span>
+    </div>
+    <div class="nav-item" data-page="memo" onclick="switchPage('memo')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span><span class="nav-label">备忘录</span>
+    </div>
+    <div class="nav-item" data-page="news" onclick="switchPage('news')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="nav-label">新闻热点</span>
+    </div>
+    <div class="nav-item" data-page="fit" onclick="switchPage('fit')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M6 4v6a2 2 0 0 1-2 2v0a2 2 0 0 1 2-2V4M6 8h2M18 4v6a2 2 0 0 0 2 2v0a2 2 0 0 0-2-2V4M18 8h-2M6 16v4M18 16v4M9 12h6v8H9z"/></svg></span><span class="nav-label">健身打卡</span>
+    </div>
+    <div class="nav-item" data-page="save" onclick="switchPage('save')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span class="nav-label">存钱计划</span>
+    </div>
+    <div class="nav-item" data-page="account" onclick="switchPage('account')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 10h8M8 14h5"/></svg></span><span class="nav-label">每日记账</span>
+    </div>
+  </nav>
+
+  <!-- 右侧内容 -->
+  <main class="main">
+    <!-- ====== 关于我 ====== -->
+    <section class="content active" id="page-about">
+      <div class="page-header">
+        <div class="page-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>关于我</div>
+        <div class="page-sub">了解自己，记录生活</div>
+      </div>
+      <!-- ① 个人档案 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>个人档案<span class="ct-line"></span></div>
+        <div class="grid-2">
+          <div><span class="label">昵称</span><input class="input" id="pf-name" placeholder="吨吨" onblur="saveProfile()"></div>
+          <div><span class="label">身份</span><input class="input" id="pf-role" placeholder="内容创作者" onblur="saveProfile()"></div>
+          <div><span class="label">所在地</span><input class="input" id="pf-city" placeholder="所在城市" onblur="saveProfile()"></div>
+          <div><span class="label">生日</span><input class="input" id="pf-birth" placeholder="MM-DD" onblur="saveProfile()"></div>
+        </div>
+        <div style="margin-top:10px;"><span class="label">个人简介</span><textarea class="input" id="pf-bio" placeholder="写一段自我介绍..." onblur="saveProfile()"></textarea></div>
+      </div>
+      <!-- ② 日记 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>日记记录<span class="ct-line"></span></div>
+        <textarea class="input" id="diaryInput" placeholder="今天发生了什么值得记住的事..."></textarea>
+        <div class="row between" style="margin-top:10px;">
+          <span class="tag" id="diaryDate"></span>
+          <button class="btn btn-sm" onclick="saveDiary()">保存日记</button>
+        </div>
+        <div id="diaryList" style="margin-top:14px;"></div>
+      </div>
+      <!-- ③ 情绪觉察 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/></svg></span>情绪觉察<span class="ct-line"></span></div>
+        <span class="label">此刻心情</span>
+        <div class="emoji-picker" id="moodPicker">
+          <div class="emoji-btn" data-mood="😊">😊</div>
+          <div class="emoji-btn" data-mood="😌">😌</div>
+          <div class="emoji-btn" data-mood="😐">😐</div>
+          <div class="emoji-btn" data-mood="😣">😣</div>
+          <div class="emoji-btn" data-mood="😭">😭</div>
+          <div class="emoji-btn" data-mood="🔥">🔥</div>
+          <div class="emoji-btn" data-mood="🥱">🥱</div>
+          <div class="emoji-btn" data-mood="💪">💪</div>
+        </div>
+        <div style="margin-top:10px;"><span class="label">情绪记录</span><textarea class="input" id="moodNote" placeholder="发生了什么？为什么是这个心情？" style="min-height:70px;"></textarea></div>
+        <button class="btn btn-sm btn-block" style="margin-top:10px;" onclick="saveMood()">记录情绪</button>
+        <div id="moodList" style="margin-top:14px;"></div>
+      </div>
+      <!-- ④ 人生大事时间线 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></span>人生大事时间线<span class="ct-line"></span></div>
+        <div class="grid-2">
+          <input class="input" id="tlDate" placeholder="日期 如 2024.06">
+          <input class="input" id="tlTitle" placeholder="事件标题">
+        </div>
+        <textarea class="input" id="tlDesc" placeholder="详细描述（可选）" style="min-height:60px;margin-top:8px;"></textarea>
+        <button class="btn btn-sm btn-block" style="margin-top:10px;" onclick="saveTimeline()">添加里程碑</button>
+        <div class="timeline" id="timelineList" style="margin-top:16px;"></div>
+      </div>
+      <!-- ⑤ 每日运势 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7-6.3-4.6L5.7 21l2.3-7-6-4.6h7.6z"/></svg></span>每日运势<span class="ct-line"></span></div>
+        <div class="fortune-card">
+          <div class="fortune-emoji" id="fortuneEmoji">✨</div>
+          <div style="font-size:15px;font-weight:600;margin-bottom:6px;" id="fortuneTitle">点击抽取今日运势</div>
+          <div style="font-size:13px;color:var(--ink-3);margin-bottom:14px;" id="fortuneText">每天一份小惊喜</div>
+          <button class="btn btn-block" onclick="drawFortune()">抽取今日运势</button>
+        </div>
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="stat-box"><div class="stat-num accent" id="fortuneLuck">-</div><div class="stat-label">运势指数</div></div>
+          <div class="stat-box"><div class="stat-num" id="fortuneColor">-</div><div class="stat-label">幸运色</div></div>
+          <div class="stat-box"><div class="stat-num" id="fortuneDir">-</div><div class="stat-label">幸运方位</div></div>
+        </div>
+      </div>
+      <!-- ⑥ AI智能分析 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="9" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.5" fill="currentColor" stroke="none"/><path d="M12 6V2M9 2h6"/></svg></span>AI智能分析<span class="ct-line"></span></div>
+        <div class="ai-box">
+          <div class="ai-title"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="9" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.5" fill="currentColor" stroke="none"/></svg>吨吨专属AI助手</div>
+          <div class="ai-content" id="aiAnalysis">点击下方按钮，AI将根据你近期的日记、情绪、计划完成情况，生成一份专属总结分析。</div>
+        </div>
+        <button class="btn btn-block" onclick="runAIAnalysis()">呼叫AI生成分析</button>
+      </div>
+    </section>
+
+    <!-- ====== 每日计划 ====== -->
+    <section class="content" id="page-plan">
+      <div class="page-header">
+        <div class="page-title"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>每日计划</div>
+        <div class="page-sub" id="planDate"></div>
+      </div>
+      <!-- 卡片1：日历面板 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></span>本月日历<span class="ct-line"></span></div>
+        <div class="calendar" id="calendarPanel"></div>
+        <div class="row between" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);">
+          <span style="font-size:13px;font-weight:600;color:var(--ink-1);" id="calSelectedLabel">点击日期查看行程</span>
+          <span style="font-size:11px;color:var(--ink-3);" id="calSelectedCount"></span>
+        </div>
+        <div id="calDayTodoList" style="margin-top:8px;"></div>
+      </div>
+      <!-- 卡片2：今日行程 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><polyline points="4,12 10,18 20,6"/></svg></span>今日行程清单<span class="ct-line"></span></div>
+        <div class="row" style="margin-bottom:12px;">
+          <input class="input" id="todoInput" placeholder="添加新任务..." onkeypress="if(event.key==='Enter')addTodo()">
+          <button class="btn btn-sm" onclick="addTodo()">添加行程</button>
+        </div>
+        <div id="todoList"></div>
+        <div class="row between" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft);">
+          <span style="font-size:12px;color:var(--ink-3);">完成：<span id="planDoneCount" style="font-weight:600;color:var(--accent);">0</span>/<span id="planTotalCount">0</span></span>
+          <span style="font-size:12px;font-weight:600;color:var(--accent);" id="planRate">0%</span>
+        </div>
+        <div class="progress" style="margin-top:8px;"><div class="progress-bar" id="planTodoProgress" style="width:0%"></div></div>
+      </div>
+      <!-- 卡片3：AI效率助手 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="9" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.5" fill="currentColor" stroke="none"/></svg></span>AI日程效率助手<span class="ct-line"></span></div>
+        <div class="ai-box">
+          <div class="ai-title"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="9" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.5" fill="currentColor" stroke="none"/></svg>AI效率分析</div>
+          <div class="ai-content" id="planAI">读取你的全部每日安排，智能优化日程排布，找出时间浪费点，给出效率提升方案。</div>
+        </div>
+        <button class="btn btn-block" onclick="runPlanAI()">呼叫AI分析日程</button>
+      </div>
+      <!-- 卡片4：云同步 -->
+      <button class="btn btn-outline btn-block" onclick="syncToCloud()">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>云端同步至手机
+      </button>
+    </section>
+
+    <!-- ====== 选题每日灵感 ====== -->
+    <section class="content" id="page-inspire">
+      <div class="page-header">
+        <div class="page-title"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.5 1 2.3v1h6v-1c0-.8.3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>选题每日灵感</div>
+        <div class="page-sub">创作助手 · 选题库 + 脚本工坊 + 发布排期</div>
+      </div>
+      <!-- 卡片1：选题库 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></span>选题库<span class="ct-line"></span></div>
+        <!-- AI生成选题区 -->
+        <div class="ai-box" style="margin-bottom:12px;">
+          <div class="ai-title"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="9" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.5" fill="currentColor" stroke="none"/></svg>AI生成选题</div>
+          <div class="row" style="margin-bottom:8px;">
+            <select class="input" id="aiInspirePlat" style="width:auto;height:42px;padding:0 10px;">
+              <option value="小红书">小红书</option><option value="抖音">抖音</option>
+            </select>
+            <input class="input" id="aiInspireIdea" placeholder="输入选题灵感方向..." style="flex:1;min-width:0;">
+          </div>
+          <button class="btn btn-sm btn-accent btn-block" onclick="aiGenInspire()">✨ AI生成选题</button>
+          <div id="aiInspireResult" style="font-size:13px;color:var(--ink-2);line-height:1.7;"></div>
+        </div>
+        <!-- 手动添加 -->
+        <span class="label">手动添加选题</span>
+        <div class="row" style="margin-bottom:8px;">
+          <input class="input" id="inspireInput" placeholder="输入选题灵感...">
+          <select class="input" id="inspireCat" style="width:auto;height:42px;padding:0 10px;">
+            <option value="干货">干货</option><option value="颜值">颜值</option><option value="日常">日常</option><option value="吐槽">吐槽</option><option value="好物">好物</option>
+          </select>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <select class="input" id="inspirePlat" style="width:auto;height:42px;padding:0 10px;">
+            <option value="小红书">小红书</option><option value="抖音">抖音</option>
+          </select>
+          <select class="input" id="inspireStatus" style="width:auto;height:42px;padding:0 10px;">
+            <option value="草稿">草稿</option><option value="已发布">已发布</option>
+          </select>
+          <button class="btn btn-sm" onclick="addInspire()">添加选题</button>
+        </div>
+        <div class="cat-tabs" id="inspireTabs">
+          <div class="cat-tab active" data-cat="全部" onclick="filterInspire('全部')">全部</div>
+          <div class="cat-tab" data-cat="干货" onclick="filterInspire('干货')">干货</div>
+          <div class="cat-tab" data-cat="颜值" onclick="filterInspire('颜值')">颜值</div>
+          <div class="cat-tab" data-cat="日常" onclick="filterInspire('日常')">日常</div>
+          <div class="cat-tab" data-cat="吐槽" onclick="filterInspire('吐槽')">吐槽</div>
+          <div class="cat-tab" data-cat="好物" onclick="filterInspire('好物')">好物</div>
+        </div>
+        <div id="inspireList"></div>
+      </div>
+      <!-- 卡片2：脚本工坊 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></span>脚本工坊<span class="ct-line"></span></div>
+        <div class="ai-box" style="margin-bottom:12px;">
+          <div class="ai-title"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="9" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.5" fill="currentColor" stroke="none"/></svg>AI一键生成脚本</div>
+          <div class="row" style="margin-bottom:8px;">
+            <input class="input" id="scriptTheme" placeholder="输入创作主题，如：早起vlog">
+            <button class="btn btn-sm btn-accent" onclick="aiGenFullScript()">生成脚本</button>
+          </div>
+        </div>
+        <span class="label">灵感速记</span>
+        <textarea class="input" id="scriptQuick" placeholder="闪过的灵感、创意点子..." style="min-height:60px;"></textarea>
+        <div style="margin-top:10px;"><span class="label">拍摄脚本草稿</span></div>
+        <input class="input" id="scriptTitle" placeholder="脚本标题" style="margin-bottom:8px;">
+        <textarea class="input" id="scriptBody" placeholder="镜头设计 / 口播文案 / 分镜描述..." style="min-height:120px;"></textarea>
+        <div class="row between" style="margin-top:10px;">
+          <button class="btn btn-sm" onclick="saveScript()">保存草稿</button>
+          <button class="btn btn-sm btn-outline" onclick="clearScript()">清空</button>
+        </div>
+        <div id="scriptList" style="margin-top:12px;"></div>
+      </div>
+      <!-- 卡片3：发布排期 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></span>发布排期<span class="ct-line"></span></div>
+        <div class="row" style="margin-bottom:10px;">
+          <input class="input" id="schedTitle" placeholder="选题名称">
+          <input class="input" id="schedDate" type="date">
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <select class="input" id="schedPlat" style="width:auto;height:42px;padding:0 10px;">
+            <option value="小红书">小红书</option><option value="抖音">抖音</option>
+          </select>
+          <button class="btn btn-sm" onclick="addSchedule()">添加排期</button>
+        </div>
+        <div id="scheduleList"></div>
+      </div>
+    </section>
+
+    <!-- ====== 内容复盘 ====== -->
+    <section class="content" id="page-review">
+      <div class="page-header">
+        <div class="page-title"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg>内容复盘</div>
+        <div class="page-sub">数据驱动，每周复盘</div>
+      </div>
+      <!-- 卡片1：本周数据总览 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>本周数据总览<span class="ct-line"></span></div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="stat-box"><div class="stat-num" id="revCount">0</div><div class="stat-label">发布条数</div></div>
+          <div class="stat-box"><div class="stat-num accent" id="revFan">0</div><div class="stat-label">涨粉</div></div>
+          <div class="stat-box"><div class="stat-num" id="revPlay">0</div><div class="stat-label">总播放</div></div>
+          <div class="stat-box"><div class="stat-num accent" id="revLike">0</div><div class="stat-label">总点赞</div></div>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input class="input" id="revTitle" placeholder="作品标题">
+          <button class="btn btn-sm" onclick="addReview()">录入</button>
+        </div>
+        <div class="grid-2">
+          <input class="input" id="revPlayVal" type="number" placeholder="播放量">
+          <input class="input" id="revFanVal" type="number" placeholder="涨粉">
+          <input class="input" id="revLikeVal" type="number" placeholder="点赞">
+        </div>
+      </div>
+      <!-- 卡片2：指标进度 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg></span>指标进度<span class="ct-line"></span></div>
+        <div class="metric-row"><span class="metric-label">播放完成</span><div class="metric-bar"><div class="progress"><div class="progress-bar" id="barPlay" style="width:0%"></div></div></div><span class="metric-val" id="barPlayVal">0%</span></div>
+        <div class="metric-row"><span class="metric-label">涨粉完成</span><div class="metric-bar"><div class="progress"><div class="progress-bar ok" id="barFan" style="width:0%"></div></div></div><span class="metric-val" id="barFanVal">0%</span></div>
+        <div class="metric-row"><span class="metric-label">点赞完成</span><div class="metric-bar"><div class="progress"><div class="progress-bar pink" id="barLike" style="width:0%"></div></div></div><span class="metric-val" id="barLikeVal">0%</span></div>
+        <div class="metric-row"><span class="metric-label">发布完成</span><div class="metric-bar"><div class="progress"><div class="progress-bar purple" id="barPub" style="width:0%"></div></div></div><span class="metric-val" id="barPubVal">0%</span></div>
+      </div>
+      <!-- 卡片3：本周小结 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>本周小结<span class="ct-line"></span></div>
+        <span class="label">内容优点</span>
+        <textarea class="input" id="revPros" placeholder="做得好的地方..." style="min-height:60px;"></textarea>
+        <div style="margin-top:10px;"><span class="label">内容不足</span></div>
+        <textarea class="input" id="revCons" placeholder="需要改进的地方..." style="min-height:60px;"></textarea>
+        <div class="row between" style="margin-top:10px;">
+          <button class="btn btn-sm" onclick="saveRevSummary()">保存总结</button>
+          <button class="btn btn-sm btn-accent" onclick="aiRevPlan()">AI优化方案</button>
+        </div>
+        <div class="ai-box" style="margin-top:12px;display:none;" id="revAiBox">
+          <div class="ai-content" id="revAiContent"></div>
+        </div>
+      </div>
+      <!-- 优化方案 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span>下期优化方案<span class="ct-line"></span></div>
+        <textarea class="input" id="revPlan" placeholder="下期内容如何调整优化..." style="min-height:80px;"></textarea>
+        <button class="btn btn-sm btn-block" style="margin-top:10px;" onclick="saveRevPlan()">保存方案</button>
+      </div>
+    </section>
+
+    <!-- ====== 备忘录 ====== -->
+    <section class="content" id="page-memo">
+      <div class="page-header">
+        <div class="page-title"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>备忘录</div>
+        <div class="page-sub">碎片记录，随取随用</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><path d="M12 20h9M16 5l4 4L9 20H5v-4z"/></svg></span>随手记<span class="ct-line"></span></div>
+        <textarea class="input" id="memoInput" placeholder="临时待办、碎片想法..." style="min-height:70px;"></textarea>
+        <button class="btn btn-sm btn-block" style="margin-top:10px;" onclick="saveMemo()">保存</button>
+        <div id="memoList" style="margin-top:12px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>联系人/账号归档<span class="ct-line"></span></div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input class="input" id="acctName" placeholder="名称/平台">
+          <input class="input" id="acctAccount" placeholder="账号">
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input class="input" id="acctPwd" placeholder="密码/备注">
+          <button class="btn btn-sm" onclick="saveAccount()">+</button>
+        </div>
+        <div id="acctList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l3 12h12l2-8H6"/></svg></span>购物清单/琐事<span class="ct-line"></span></div>
+        <div class="row" style="margin-bottom:10px;">
+          <input class="input" id="shopInput" placeholder="添加购物项/待办琐事...">
+          <button class="btn btn-sm" onclick="addShop()">+</button>
+        </div>
+        <div id="shopList"></div>
+      </div>
+    </section>
+
+    <!-- ====== 新闻热点 ====== -->
+    <section class="content" id="page-news">
+      <div class="page-header">
+        <div class="page-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>新闻热点</div>
+        <div class="page-sub">热点追踪 + AI选题建议</div>
+      </div>
+      <!-- 新闻联播提醒 -->
+      <div class="banner banner-accent">
+        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M8 20h8"/></svg>
+        <div><div style="font-weight:600;">新闻联播播出时间</div><div style="margin-top:2px;opacity:0.8;">CCTV-1 每晚 19:00-19:30</div></div>
+      </div>
+      <div id="newsReminder"></div>
+      <!-- 卡片1：热点榜单 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8 2 5 6 5 10c0 3 1.5 5 3 6v4h8v-4c1.5-1 3-3 3-6 0-4-3-8-7-8z"/></svg></span>热点榜单<span class="ct-line"></span></div>
+        <div id="hotList"></div>
+        <button class="btn btn-sm btn-block" style="margin-top:10px;" onclick="fetchHot()">刷新热点榜单</button>
+      </div>
+      <!-- 卡片2：AI选题建议 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="9" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.5" fill="currentColor" stroke="none"/></svg></span>AI选题建议<span class="ct-line"></span></div>
+        <div class="ai-box">
+          <div class="ai-title"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="9" cy="13" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.5" fill="currentColor" stroke="none"/></svg>AI热点选题分析</div>
+          <div class="ai-content" id="hotAiContent">点击下方按钮，AI自动抓取热点，结合自媒体创作给出选题方向与参考标题。</div>
+        </div>
+        <button class="btn btn-block" onclick="runHotAI()">AI生成选题建议</button>
+      </div>
+      <!-- 新闻摘要 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>今日要闻摘要<span class="ct-line"></span></div>
+        <div class="row between" style="margin-bottom:10px;">
+          <span class="tag" id="newsDate"></span>
+          <button class="btn btn-sm btn-outline" onclick="fetchNews()">刷新摘要</button>
+        </div>
+        <div id="newsList"></div>
+      </div>
+    </section>
+
+    <!-- ====== 健身打卡 ====== -->
+    <section class="content" id="page-fit">
+      <div class="page-header">
+        <div class="page-title"><svg viewBox="0 0 24 24"><path d="M6 4v6a2 2 0 0 1-2 2v0a2 2 0 0 1 2-2V4M6 8h2M18 4v6a2 2 0 0 0 2 2v0a2 2 0 0 0-2-2V4M18 8h-2M6 16v4M18 16v4M9 12h6v8H9z"/></svg>健身打卡</div>
+        <div class="page-sub">坚持训练，记录蜕变</div>
+      </div>
+      <!-- 训练记录 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-5"/></svg></span>训练打卡<span class="ct-line"></span></div>
+        <span class="label">训练类型</span>
+        <div class="cat-tabs" id="fitTabs">
+          <div class="cat-tab active" data-type="有氧" onclick="selectFitType('有氧')">有氧</div>
+          <div class="cat-tab" data-type="力量" onclick="selectFitType('力量')">力量</div>
+          <div class="cat-tab" data-type="拉伸" onclick="selectFitType('拉伸')">拉伸</div>
+        </div>
+        <div class="grid-2">
+          <div><span class="label">运动时长(分钟)</span><input class="input" id="fitDuration" type="number" placeholder="30"></div>
+          <div><span class="label">训练次数</span><input class="input" id="fitCount" type="number" placeholder="1"></div>
+        </div>
+        <button class="btn btn-sm btn-block" style="margin-top:10px;" onclick="saveFit()">完成打卡</button>
+      </div>
+      <!-- 训练统计 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="6" width="4" height="15"/><rect x="17" y="9" width="4" height="12"/></svg></span>训练统计<span class="ct-line"></span></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-num" id="fitTotalMin">0</div><div class="stat-label">总时长(分)</div></div>
+          <div class="stat-box"><div class="stat-num accent" id="fitTotalTimes">0</div><div class="stat-label">总次数</div></div>
+        </div>
+        <div id="fitList"></div>
+      </div>
+      <!-- 身体数据 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M4 22v-4a8 8 0 0 1 16 0v4"/></svg></span>身体围度<span class="ct-line"></span></div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div><span class="label">体重(kg)</span><input class="input" id="bodyWeight" type="number" placeholder="0"></div>
+          <div><span class="label">腰围(cm)</span><input class="input" id="bodyWaist" type="number" placeholder="0"></div>
+          <div><span class="label">臀围(cm)</span><input class="input" id="bodyHip" type="number" placeholder="0"></div>
+        </div>
+        <button class="btn btn-sm btn-block" onclick="saveBody()">记录身体数据</button>
+        <div id="bodyList" style="margin-top:12px;"></div>
+      </div>
+      <!-- 日常饮食 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg></span>日常饮食<span class="ct-line"></span></div>
+        <select class="input" id="dietMeal" style="width:auto;height:36px;margin-bottom:8px;">
+          <option value="早餐">早餐</option><option value="午餐">午餐</option><option value="晚餐">晚餐</option><option value="加餐">加餐</option>
+        </select>
+        <textarea class="input" id="dietContent" placeholder="吃了什么..." style="min-height:60px;"></textarea>
+        <button class="btn btn-sm btn-block" style="margin-top:10px;" onclick="saveDiet()">记录饮食</button>
+        <div id="dietList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- ====== 存钱计划 ====== -->
+    <section class="content" id="page-save">
+      <div class="page-header">
+        <div class="page-title"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>存钱计划</div>
+        <div class="page-sub">目标明确，稳步攒钱</div>
+      </div>
+      <!-- 目标设置 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></span>存钱目标<span class="ct-line"></span></div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div><span class="label">总目标金额</span><input class="input" id="saveGoal" type="number" placeholder="0" onblur="saveSaveGoal()"></div>
+          <div><span class="label">月度目标</span><input class="input" id="saveMonth" type="number" placeholder="0" onblur="saveSaveGoal()"></div>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input class="input" id="saveAdd" type="number" placeholder="存入金额">
+          <button class="btn btn-sm" onclick="addSaved()">存入</button>
+        </div>
+      </div>
+      <!-- 进度追踪 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg></span>进度追踪<span class="ct-line"></span></div>
+        <div class="row between" style="margin-bottom:8px;">
+          <div><div style="font-size:11px;color:var(--ink-3);">已存金额</div><div style="font-size:22px;font-weight:700;" id="saveSaved">¥0</div></div>
+          <div style="text-align:right;"><div style="font-size:11px;color:var(--ink-3);">目标差额</div><div style="font-size:18px;font-weight:600;color:var(--warn);" id="saveDiff">¥0</div></div>
+        </div>
+        <div class="progress"><div class="progress-bar ok" id="saveProgress" style="width:0%"></div></div>
+        <div style="text-align:center;font-size:12px;color:var(--ink-3);margin-top:6px;" id="saveRate">0%</div>
+      </div>
+      <!-- 阶段小目标 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><path d="M3 21l9-9 9 9M5 21h14M9 13l3-3 3 3"/></svg></span>阶段小目标<span class="ct-line"></span></div>
+        <div class="row" style="margin-bottom:10px;">
+          <input class="input" id="milestoneInput" placeholder="如：先存1万">
+          <button class="btn btn-sm" onclick="addMilestone()">+</button>
+        </div>
+        <div id="milestoneList"></div>
+      </div>
+      <!-- 月度结余 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>月度结余<span class="ct-line"></span></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-num ok" id="saveMonthIn">¥0</div><div class="stat-label">本月存入</div></div>
+          <div class="stat-box"><div class="stat-num" id="saveMonthGoal">¥0</div><div class="stat-label">月度目标</div></div>
+        </div>
+        <div class="row between" style="padding:10px 0;border-top:1px solid var(--line-soft);">
+          <span style="font-size:13px;color:var(--ink-3);">本月差额</span>
+          <span style="font-size:16px;font-weight:700;color:var(--warn);" id="saveMonthDiff">¥0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 每日记账 ====== -->
+    <section class="content" id="page-account">
+      <div class="page-header">
+        <div class="page-title"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 10h8M8 14h5"/></svg>每日记账</div>
+        <div class="page-sub">收支明细，预算有度</div>
+      </div>
+      <!-- 收入录入 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>收入录入<span class="ct-line"></span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <input class="input" id="incAmount" type="number" placeholder="金额">
+          <input class="input" id="incNote" placeholder="来源说明">
+        </div>
+        <button class="btn btn-sm btn-block" onclick="addIncome()">记一笔收入</button>
+      </div>
+      <!-- 支出录入 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><path d="M6 6h12l-2 14H8z"/><path d="M9 6V4a3 3 0 0 1 6 0v2"/></svg></span>支出分类录入<span class="ct-line"></span></div>
+        <div class="cat-tabs" id="accCatTabs">
+          <div class="cat-tab active" data-cat="餐饮" onclick="selectAccCat('餐饮')">餐饮</div>
+          <div class="cat-tab" data-cat="购物" onclick="selectAccCat('购物')">购物</div>
+          <div class="cat-tab" data-cat="交通" onclick="selectAccCat('交通')">交通</div>
+          <div class="cat-tab" data-cat="娱乐" onclick="selectAccCat('娱乐')">娱乐</div>
+          <div class="cat-tab" data-cat="住房" onclick="selectAccCat('住房')">住房</div>
+          <div class="cat-tab" data-cat="其他" onclick="selectAccCat('其他')">其他</div>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input class="input" id="expAmount" type="number" placeholder="金额">
+          <input class="input" id="expNote" placeholder="备注">
+        </div>
+        <button class="btn btn-sm btn-block" onclick="addExpense()">记一笔支出</button>
+      </div>
+      <!-- 月度汇总 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>月度收支统计<span class="ct-line"></span></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-num ok" id="accMonthIn">¥0</div><div class="stat-label">本月收入</div></div>
+          <div class="stat-box"><div class="stat-num danger" id="accMonthOut">¥0</div><div class="stat-label">本月支出</div></div>
+        </div>
+        <div class="row between" style="padding:10px 0;border-top:1px solid var(--line-soft);">
+          <span style="font-size:13px;color:var(--ink-3);">本月结余</span>
+          <span style="font-size:16px;font-weight:700;" id="accBalance">¥0</span>
+        </div>
+        <div id="budgetBanner"></div>
+      </div>
+      <!-- 收支明细 -->
+      <div class="card">
+        <div class="card-title"><span class="ct-icon"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg></span>收支明细<span class="ct-line"></span></div>
+        <div id="accList"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 数据存储层 ============ */
+var STORE_PREFIX='dunDunWorkbench2_';
+var PWD_KEY=STORE_PREFIX+'pwd';
+var START_KEY=STORE_PREFIX+'startDate';
+function get(key,def){try{var v=localStorage.getItem(STORE_PREFIX+key);return v?JSON.parse(v):def;}catch(e){return def;}}
+function set(key,val){localStorage.setItem(STORE_PREFIX+key,JSON.stringify(val));}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function monthStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},1800);}
+
+/* ============ 直接进入 ============ */
+document.addEventListener('DOMContentLoaded',function(){
+  initWelcome();
+});
+function initWelcome(){
+  var d=new Date();
+  document.getElementById('welcomeDate').textContent='今日：'+(d.getMonth()+1)+'月'+d.getDate()+'日';
+  var start=localStorage.getItem(START_KEY);if(!start){start=todayStr();localStorage.setItem(START_KEY,start);}
+  var sd=new Date(start);var days=Math.floor((d-sd)/(1000*60*60*24))+1;
+  document.getElementById('welcomeDays').textContent='工作台已运行 '+days+' 天';
+}
+function enterApp(){
+  document.getElementById('welcomeScreen').style.display='none';
+  document.getElementById('app').classList.add('show');initAll();
+}
+
+function switchPage(page){
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.toggle('active',n.dataset.page===page);});
+  document.querySelectorAll('.content').forEach(function(c){c.classList.toggle('active',c.id==='page-'+page);});
+  document.querySelector('.main').scrollTop=0;
+  if(page==='plan')renderCalendar();
+  if(page==='news')renderNews();
+}
+
+function initAll(){
+  loadProfile();renderDiary();renderMood();renderTimeline();
+  renderTodo();renderCalendar();setPlanDate();
+  renderInspire();renderTopics();renderScripts();renderSchedule();
+  renderReview();renderReviewSummary();
+  renderMemo();renderAccounts();renderShop();
+  renderNews();
+  renderFit();renderFitList();renderBody();renderDiet();
+  renderSave();renderMilestone();
+  renderAccount();renderAccList();
+}
+
+function val(id){return document.getElementById(id).value.trim();}
+function num(id){return parseInt(document.getElementById(id).value)||0;}
+function nowTime(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+
+/* ============ 关于我 ============ */
+function loadProfile(){
+  var p=get('profile',{name:'吨吨',role:'内容创作者',city:'',birth:'',bio:''});
+  document.getElementById('pf-name').value=p.name||'';document.getElementById('pf-role').value=p.role||'';
+  document.getElementById('pf-city').value=p.city||'';document.getElementById('pf-birth').value=p.birth||'';
+  document.getElementById('pf-bio').value=p.bio||'';document.getElementById('diaryDate').textContent=todayStr();
+}
+function saveProfile(){set('profile',{name:val('pf-name'),role:val('pf-role'),city:val('pf-city'),birth:val('pf-birth'),bio:val('pf-bio')});toast('档案已保存');}
+
+function saveDiary(){
+  var txt=val('diaryInput');if(!txt)return;
+  var list=get('diary',[]);list.unshift({date:todayStr(),time:nowTime(),text:txt});set('diary',list);
+  document.getElementById('diaryInput').value='';renderDiary();toast('日记已保存');
+}
+function renderDiary(){
+  var list=get('diary',[]);var box=document.getElementById('diaryList');
+  if(!list.length){box.innerHTML='<div class="empty">还没有日记记录</div>';return;}
+  box.innerHTML=list.slice(0,20).map(function(d,i){return '<div class="check-item" style="background:#fff;"><div style="flex:1;"><div style="font-size:11px;color:var(--accent);margin-bottom:4px;">'+d.date+' '+d.time+'</div><div class="check-text" style="text-decoration:none;color:var(--ink-2);white-space:pre-wrap;">'+esc(d.text)+'</div></div><span class="check-del" onclick="delDiary('+i+')">×</span></div>';}).join('');
+}
+function delDiary(i){var l=get('diary',[]);l.splice(i,1);set('diary',l);renderDiary();}
+
+var selMood='';
+document.getElementById('moodPicker').addEventListener('click',function(e){
+  if(e.target.classList.contains('emoji-btn')){document.querySelectorAll('#moodPicker .emoji-btn').forEach(function(b){b.classList.remove('selected');});e.target.classList.add('selected');selMood=e.target.dataset.mood;}
+});
+function saveMood(){
+  if(!selMood){toast('请选择心情');return;}var note=val('moodNote');var list=get('mood',[]);list.unshift({date:todayStr(),mood:selMood,note:note});set('mood',list);
+  document.getElementById('moodNote').value='';document.querySelectorAll('#moodPicker .emoji-btn').forEach(function(b){b.classList.remove('selected');});selMood='';renderMood();toast('情绪已记录');
+}
+function renderMood(){
+  var list=get('mood',[]);var box=document.getElementById('moodList');
+  if(!list.length){box.innerHTML='<div class="empty">还没有情绪记录</div>';return;}
+  box.innerHTML=list.slice(0,10).map(function(d,i){return '<div class="check-item" style="background:#fff;"><div style="font-size:22px;">'+d.mood+'</div><div style="flex:1;"><div style="font-size:11px;color:var(--ink-3);">'+d.date+'</div><div style="font-size:13px;color:var(--ink-2);">'+esc(d.note||'无备注')+'</div></div><span class="check-del" onclick="delMood('+i+')">×</span></div>';}).join('');
+}
+function delMood(i){var l=get('mood',[]);l.splice(i,1);set('mood',l);renderMood();}
+
+function saveTimeline(){
+  var date=val('tlDate'),title=val('tlTitle');if(!date||!title)return;
+  var list=get('timeline',[]);list.push({date:date,title:title,desc:val('tlDesc')});list.sort(function(a,b){return b.date.localeCompare(a.date);});set('timeline',list);
+  document.getElementById('tlDate').value='';document.getElementById('tlTitle').value='';document.getElementById('tlDesc').value='';renderTimeline();toast('里程碑已添加');
+}
+function renderTimeline(){
+  var list=get('timeline',[]);var box=document.getElementById('timelineList');
+  if(!list.length){box.innerHTML='<div class="empty">记录人生重要时刻</div>';return;}
+  box.innerHTML=list.map(function(d,i){return '<div class="timeline-item"><div class="timeline-date">'+esc(d.date)+'</div><div class="timeline-content"><strong>'+esc(d.title)+'</strong>'+(d.desc?'<br>'+esc(d.desc):'')+' <span class="check-del" onclick="delTimeline('+i+')" style="font-size:14px;">×</span></div></div>';}).join('');
+}
+function delTimeline(i){var l=get('timeline',[]);l.splice(i,1);set('timeline',l);renderTimeline();}
+
+var fortunes=[{e:'★',t:'大吉',text:'万事顺遂，适合推进重要计划。',luck:95},{e:'✦',t:'吉',text:'整体顺畅，有意外小惊喜。',luck:82},{e:'•',t:'小吉',text:'平稳的一天，适合沉淀积累。',luck:72},{e:'○',t:'平',text:'波澜不惊，做好本分即是收获。',luck:60},{e:'◇',t:'小有波澜',text:'遇事多思考，避免冲动决策。',luck:50}];
+var colors=['白','灰','蓝','米','绿','粉'],dirs=['东','南','西','北','东南','东北'];
+function drawFortune(){
+  var f=fortunes[Math.floor(Math.random()*fortunes.length)];document.getElementById('fortuneEmoji').textContent=f.e;document.getElementById('fortuneTitle').textContent=f.t;document.getElementById('fortuneText').textContent=f.text;document.getElementById('fortuneLuck').textContent=f.luck;document.getElementById('fortuneColor').textContent=colors[Math.floor(Math.random()*colors.length)];document.getElementById('fortuneDir').textContent=dirs[Math.floor(Math.random()*dirs.length)];
+}
+function runAIAnalysis(){
+  var box=document.getElementById('aiAnalysis');box.innerHTML='<div class="ai-loading"><span>AI正在分析你的近期记录</span><span class="dots"><span></span><span></span><span></span></span></div>';
+  setTimeout(function(){
+    var diary=get('diary',[]),mood=get('mood',[]),todo=get('todo_'+todayStr(),[]);var mood7=mood.slice(0,7),diary7=diary.slice(0,7);var todoDone=todo.filter(function(t){return t.done;}).length;var todoTotal=todo.length;
+    var analysis='<strong>近况分析报告</strong><br><br>';
+    if(mood7.length){var posMood=mood7.filter(function(m){return ['😊','😌','💪','🔥'].indexOf(m.mood)>=0;}).length;var moodRate=Math.round(posMood/mood7.length*100);analysis+='情绪状态：近'+mood7.length+'条记录中，积极情绪占比 '+moodRate+'%。'+(moodRate>=60?'整体不错。':'建议多关注自我调节。')+'<br><br>';}else{analysis+='情绪状态：暂无情绪记录。<br><br>';}
+    if(diary7.length){analysis+='生活记录：近期 '+diary7.length+' 篇日记，保持记录很棒。<br><br>';}else{analysis+='生活记录：暂无日记，建议每天花几分钟记录。<br><br>';}
+    if(todoTotal){var rate=Math.round(todoDone/todoTotal*100);analysis+='计划执行：完成率 '+rate+'%。'+(rate>=70?'执行力很强。':rate>=40?'完成率一般，拆分大任务为小步骤。':'建议精简任务清单。')+'<br><br>';}
+    analysis+='AI建议：<br>1. 保持每日记录习惯<br>2. 关注情绪波动<br>3. 聚焦高价值事项<br>4. 留出放松独处时间';box.innerHTML=analysis;
+  },1200);
+}
+
+/* ============ 每日计划 ============ */
+function setPlanDate(){document.getElementById('planDate').textContent=todayStr();}
+function addTodo(){
+  var txt=val('todoInput');if(!txt)return;
+  var ds=todayStr();
+  var list=get('todo_'+ds,[]);list.push({text:txt,done:false,date:ds});set('todo_'+ds,list);
+  document.getElementById('todoInput').value='';renderTodo();renderCalendar();
+}
+function toggleTodo(i){var ds=todayStr();var l=get('todo_'+ds,[]);l[i].done=!l[i].done;set('todo_'+ds,l);renderTodo();renderCalendar();}
+function delTodo(i){var ds=todayStr();var l=get('todo_'+ds,[]);l.splice(i,1);set('todo_'+ds,l);renderTodo();renderCalendar();}
+function renderTodo(){
+  var ds=todayStr();var list=get('todo_'+ds,[]);var box=document.getElementById('todoList');
+  var done=list.filter(function(t){return t.done;}).length;document.getElementById('planDoneCount').textContent=done;
+  document.getElementById('planTotalCount').textContent=list.length;
+  var rate=list.length?Math.round(done/list.length*100):0;document.getElementById('planRate').textContent=rate+'%';
+  document.getElementById('planTodoProgress').style.width=rate+'%';
+  if(!list.length){box.innerHTML='<div class="empty">暂无行程，添加一条吧</div>';return;}
+  box.innerHTML=list.map(function(t,i){return '<div class="check-item '+(t.done?'done':'')+'"><div class="check-box" onclick="toggleTodo('+i+')"><svg viewBox="0 0 24 24"><polyline points="5,12 10,17 19,7"/></svg></div><div class="check-text">'+esc(t.text)+'</div><span class="check-del" onclick="delTodo('+i+')">×</span></div>';}).join('');
+}
+function syncToCloud(){toast('正在同步至手机云端...');setTimeout(function(){toast('同步完成');},1200);}
+function runPlanAI(){
+  var box=document.getElementById('planAI');box.innerHTML='<div class="ai-loading"><span>AI正在分析你的日程</span><span class="dots"><span></span><span></span><span></span></span></div>';
+  setTimeout(function(){
+    var todo=get('todo_'+todayStr(),[]);var done=todo.filter(function(t){return t.done;}).length;var undone=todo.length-done;
+    var analysis='<strong>日程效率分析</strong><br><br>今日任务共 '+todo.length+' 项，已完成 '+done+' 项，待办 '+undone+' 项。<br><br>';
+    if(undone>5)analysis+='时间浪费点：任务堆积，建议优先处理重要紧急事项。<br><br>';
+    else if(undone>0)analysis+='优化建议：剩余任务量适中，建议按优先级排序。<br><br>';
+    else analysis+='效率评价：今日任务全部完成，执行力出色！<br><br>';
+    analysis+='AI提升方案：<br>1. 采用番茄钟工作法<br>2. 同类任务批量处理<br>3. 留出20%缓冲时间<br>4. 每日复盘优化分配';box.innerHTML=analysis;
+  },1200);
+}
+
+// 日历
+var calYear,calMonth;
+function renderCalendar(){
+  var now=new Date();calYear=now.getFullYear();calMonth=now.getMonth();
+  var y=calYear,m=calMonth,td=now.getDate();
+  var firstDay=new Date(y,m,1).getDay();if(firstDay===0)firstDay=7;
+  var lastDate=new Date(y,m+1,0).getDate();
+  var prevLast=new Date(y,m,0).getDate();
+  var panel=document.getElementById('calendarPanel');
+  var html='<div class="cal-month-label">'+y+'年 '+(m+1)+'月</div>';
+  html+='<div class="cal-header">';['一','二','三','四','五','六','日'].forEach(function(d){html+='<span>'+d+'</span>';});html+='</div>';
+  html+='<div class="cal-body">';
+  for(var i=firstDay-1;i>0;i--)html+='<div class="cal-day other">'+(prevLast-i+1)+'</div>';
+  for(var i=1;i<=lastDate;i++){
+    var ds=y+'-'+String(m+1).padStart(2,'0')+'-'+String(i).padStart(2,'0');
+    var hasTodo=get('todo_'+ds,[]).length>0;
+    html+='<div class="cal-day'+(i===td?' today':'')+(hasTodo?' has-todo':'')+'" data-date="'+ds+'" style="cursor:pointer;" onclick="viewDayTodo(\''+ds+'\',\''+(m+1)+'月'+i+'日\')">'+i+(hasTodo?'<span class="cal-dot"></span>':'')+'</div>';
+  }
+  var remaining=42-(firstDay-1+lastDate);for(var i=1;i<=remaining;i++)html+='<div class="cal-day other">'+i+'</div>';
+  html+='</div>';panel.innerHTML=html;
+  // 默认显示今日行程
+  viewDayTodo(todayStr(),'今日');
+}
+function viewDayTodo(ds,label){
+  // 清除所有日期的 selected 样式
+  document.querySelectorAll('.cal-day').forEach(function(d){d.classList.remove('selected');});
+  // 给当前选中的日期加高亮（通过 data-date 属性匹配）
+  var target=document.querySelector('.cal-day[data-date="'+ds+'"]');
+  if(target)target.classList.add('selected');
+  document.getElementById('calSelectedLabel').textContent=label+' 行程';
+  var dayList=get('todo_'+ds,[]);var box=document.getElementById('calDayTodoList');
+  document.getElementById('calSelectedCount').textContent=dayList.length+' 项';
+  if(!dayList.length){box.innerHTML='<div class="empty" style="padding:12px 0;">该日期暂无行程记录</div>';return;}
+  box.innerHTML=dayList.map(function(t,i){
+    return '<div class="check-item '+(t.done?'done':'')+'" style="margin-bottom:4px;"><div class="check-box" style="cursor:default;">'+(t.done?'<svg viewBox="0 0 24 24" style="display:block;"><polyline points="5,12 10,17 19,7"/></svg>':'')+'</div><div class="check-text" style="font-size:12px;">'+esc(t.text)+'</div></div>';
+  }).join('');
+}
+
+/* ============ 选题灵感 ============ */
+var inspireCat='全部';
+function addInspire(){
+  var txt=val('inspireInput');if(!txt)return;
+  var cat=document.getElementById('inspireCat').value,plat=document.getElementById('inspirePlat').value,status=document.getElementById('inspireStatus').value;
+  var list=get('inspire',[]);list.unshift({text:txt,cat:cat,plat:plat,status:status,date:todayStr(),hot:1});set('inspire',list);
+  document.getElementById('inspireInput').value='';renderInspire();toast('选题已添加');
+}
+function filterInspire(cat){inspireCat=cat;document.querySelectorAll('#inspireTabs .cat-tab').forEach(function(t){t.classList.toggle('active',t.dataset.cat===cat);});renderInspire();}
+function renderInspire(){
+  var list=get('inspire',[]);var box=document.getElementById('inspireList');
+  var filtered=inspireCat==='全部'?list:list.filter(function(d){return d.cat===inspireCat;});
+  if(!filtered.length){box.innerHTML='<div class="empty">暂无选题记录</div>';return;}
+  box.innerHTML=filtered.map(function(d){var realI=list.indexOf(d);
+    var statusTag=d.status==='已发布'?'tag-ok':'tag-warn';
+    return '<div class="check-item" style="background:#fff;flex-direction:column;align-items:stretch;"><div class="row between"><span class="tag tag-accent">'+d.cat+'</span><span class="tag '+statusTag+'">'+d.status+'</span></div><div class="check-text" style="margin-top:6px;text-decoration:none;color:var(--ink-2);white-space:pre-wrap;">'+esc(d.text)+'</div><div class="row between" style="margin-top:6px;"><span style="font-size:11px;color:var(--ink-3);">'+d.plat+' · '+d.date+'</span><div><button class="btn btn-sm btn-outline" style="font-size:10px;height:26px;padding:0 8px;" onclick="toggleHot('+realI+')">热度 '+d.hot+'</button><span class="check-del" onclick="delInspire('+realI+')">×</span></div></div></div>';
+  }).join('');
+}
+function toggleHot(i){var l=get('inspire',[]);l[i].hot++;set('inspire',l);renderInspire();}
+function delInspire(i){var l=get('inspire',[]);l.splice(i,1);set('inspire',l);renderInspire();}
+function addTopic(){
+  var txt=val('topicInput');if(!txt)return;var list=get('topics',[]);list.push({text:txt,hot:Math.floor(Math.random()*5)+1});set('topics',list);document.getElementById('topicInput').value='';renderTopics();
+}
+function delTopic(i){var l=get('topics',[]);l.splice(i,1);set('topics',l);renderTopics();}
+function renderTopics(){
+  var list=get('topics',[]);var box=document.getElementById('topicList');if(!list.length){box.innerHTML='<div class="empty">添加关注的话题关键词</div>';return;}
+  box.innerHTML=list.map(function(t,i){return '<span class="tag '+(t.hot>=4?'tag-danger':t.hot>=2?'tag-warn':'')+'" style="cursor:pointer;" onclick="delTopic('+i+')">'+t.hot+'★ '+esc(t.text)+'</span>';}).join('');
+}
+function saveScript(){
+  var title=val('scriptTitle'),body=val('scriptBody'),quick=val('scriptQuick');if(!title&&!body&&!quick){toast('请输入内容');return;}
+  var list=get('scripts',[]);list.unshift({title:title,body:body,quick:quick,date:todayStr()});set('scripts',list);
+  document.getElementById('scriptTitle').value='';document.getElementById('scriptBody').value='';document.getElementById('scriptQuick').value='';renderScripts();toast('脚本草稿已保存');
+}
+function delScript(i){var l=get('scripts',[]);l.splice(i,1);set('scripts',l);renderScripts();}
+function renderScripts(){
+  var list=get('scripts',[]);var box=document.getElementById('scriptList');if(!list.length){box.innerHTML='<div class="empty">暂无脚本草稿</div>';return;}
+  box.innerHTML=list.map(function(d,i){return '<div class="check-item" style="background:var(--bg-soft);flex-direction:column;align-items:stretch;"><div class="row between"><strong style="font-size:13px;">'+esc(d.title||'未命名')+'</strong><span style="font-size:11px;color:var(--ink-3);">'+d.date+'</span></div>'+(d.quick?'<div style="font-size:12px;color:var(--accent);margin-top:4px;">灵感：'+esc(d.quick)+'</div>':'')+'<div style="font-size:12px;color:var(--ink-2);margin-top:4px;white-space:pre-wrap;">'+esc(d.body)+'</div><div style="text-align:right;margin-top:4px;"><span class="check-del" onclick="delScript('+i+')">×</span></div></div>';}).join('');
+}
+function aiGenInspire(){
+  var plat=document.getElementById('aiInspirePlat').value;
+  var idea=val('aiInspireIdea')||'热门趋势';
+  var box=document.getElementById('aiInspireResult');
+  box.innerHTML='<div class="ai-loading"><span>AI正在根据"'+idea+'"生成'+plat+'选题</span><span class="dots"><span></span><span></span><span></span></span></div>';
+  setTimeout(function(){
+    var base=[
+      {cat:'干货',tpl:'「'+plat+'#'+idea+'」新手入门避坑全攻略，从0到1不走弯路'},
+      {cat:'日常',tpl:'「我的'+idea+'日常」真实记录普通人的一天，治愈系vlog'},
+      {cat:'好物',tpl:'「'+idea+'好物合集」学生党/上班族闭眼入的宝藏清单'},
+      {cat:'颜值',tpl:'「'+idea+'氛围感」今季必备的搭配公式，高级感拉满'},
+      {cat:'吐槽',tpl:'「'+idea+'避雷」那些年踩过的坑，千万别再犯'},
+      {cat:'干货',tpl:'「'+idea+'信息差」90%的人不知道的'+plat+'运营秘诀'},
+      {cat:'干货',tpl:'「'+idea+'实操篇」手把手教你从0到1落地执行'},
+      {cat:'好物',tpl:'「'+idea+'平价替代」花小钱办大事的省钱攻略'}
+    ];
+    var picks=[];var used=new Set();
+    while(picks.length<3){
+      var t=base[Math.floor(Math.random()*base.length)];
+      if(!used.has(t.tpl)){used.add(t.tpl);picks.push(t);}
+    }
+    box.innerHTML='<div style="font-size:12px;color:var(--accent);margin-bottom:8px;">AI根据"'+esc(idea)+'"在'+plat+'为你生成以下选题：</div>'+
+      picks.map(function(p){
+        return '<div class="check-item" style="background:#fff;flex-direction:column;align-items:stretch;cursor:pointer;margin-bottom:6px;" onclick="addInspireFromAI(\''+esc(p.tpl.replace(/'/g,"\\'"))+'\',\''+p.cat+'\',\''+plat+'\')"><div class="row between"><span class="tag tag-accent">'+p.cat+'</span><span class="tag">'+plat+'</span></div><div style="font-size:13px;color:var(--ink-2);margin-top:6px;white-space:pre-wrap;">'+esc(p.tpl)+'</div></div>';
+      }).join('');
+    toast('AI选题已生成');
+  },1200);
+}
+function addInspireFromAI(text,cat,plat){
+  var list=get('inspire',[]);list.unshift({text:text,cat:cat,plat:plat,status:'草稿',date:todayStr(),hot:1});set('inspire',list);
+  renderInspire();toast('选题已添加至库');
+}
+function clearScript(){document.getElementById('scriptBody').value='';document.getElementById('scriptTitle').value='';toast('已清空');}
+function aiGenFullScript(){
+  var theme=val('scriptTheme');if(!theme){toast('请输入创作主题');return;}
+  var box=document.getElementById('scriptBody');
+  var titleBox=document.getElementById('scriptTitle');
+  titleBox.value='【'+theme+'】脚本';
+  box.value='⏳ AI正在生成完整脚本...';
+  setTimeout(function(){
+    box.value='📱【镜头1 · 黄金3秒开场】0:00-0:03\n特写镜头：'+theme+'最吸引人的视觉画面\n口播："你敢信？'+theme+'竟然可以这样！"\n\n🎬【镜头2 · 痛点切入】0:03-0:15\n中景：展现问题场景\n口播："你是不是也经常遇到这样的情况...每次'+theme+'都特别头疼？"\n\n💡【镜头3 · 干货输出】0:15-0:45\n快节奏切换3-5个画面\n口播："今天教你3个方法，彻底解决这个问题：\n第一，[方法1]\n第二，[方法2]\n第三，[方法3]"\n\n🎯【镜头4 · 实操演示】0:45-1:00\n第一人称视角展示\n口播："我来演示一遍，注意看这个细节"\n\n❤️【镜头5 · 情感共鸣】1:00-1:15\n慢镜头+温暖色调\n口播："坚持做下去，你也能看到改变"\n\n📣【镜头6 · 引导互动】1:15-1:30\n直视镜头微笑\n口播："你学会了吗？评论区告诉我你的想法～记得点赞收藏，下次不迷路！"';
+    toast('AI完整脚本已生成');
+  },1500);
+}
+function aiGenScript(){
+  var box=document.getElementById('scriptBody');var quick=val('scriptQuick');if(!quick){quick=val('scriptTitle');}
+  if(!quick){toast('请先输入灵感或标题');return;}
+  box.value='正在生成...';setTimeout(function(){
+    box.value='【开场】3秒抓住注意力\n画面：'+quick+'的视觉冲击\n\n【正文】核心内容\n要点1：痛点切入\n要点2：解决方案\n要点3：情感共鸣\n\n【结尾】引导互动\n评论区聊聊你的看法~';
+    toast('AI脚本已生成');
+  },1000);
+}
+// 排期
+function addSchedule(){
+  var title=val('schedTitle'),date=val('schedDate');if(!title||!date){toast('请填写选题名称和日期');return;}
+  var plat=document.getElementById('schedPlat').value;var list=get('schedule',[]);list.push({title:title,date:date,plat:plat});list.sort(function(a,b){return a.date.localeCompare(b.date);});set('schedule',list);
+  document.getElementById('schedTitle').value='';document.getElementById('schedDate').value='';renderSchedule();toast('排期已添加');
+}
+function delSchedule(i){var l=get('schedule',[]);l.splice(i,1);set('schedule',l);renderSchedule();toast('排期已取消');}
+function renderSchedule(){
+  var list=get('schedule',[]);var box=document.getElementById('scheduleList');if(!list.length){box.innerHTML='<div class="empty">暂无发布排期，添加你的第一条排期吧</div>';return;}
+  box.innerHTML=list.map(function(d,i){var parts=d.date.split('-');return '<div class="schedule-item"><div class="schedule-date"><div class="sd-day">'+(parts[2]||'')+'</div><div class="sd-month">'+(parts[1]||'')+'月</div></div><div style="flex:1;"><div style="font-size:13px;font-weight:500;">'+esc(d.title)+'</div><div style="font-size:11px;color:var(--ink-3);">'+d.plat+'</div></div><button class="btn btn-sm btn-outline" style="font-size:10px;height:28px;padding:0 10px;" onclick="delSchedule('+i+')">取消排期</button></div>';}).join('');
+}
+
+/* ============ 内容复盘 ============ */
+function addReview(){
+  var title=val('revTitle');if(!title){toast('请填写标题');return;}
+  var list=get('review',[]);list.unshift({title:title,play:num('revPlayVal'),like:num('revLikeVal'),fan:num('revFanVal'),date:todayStr()});set('review',list);
+  document.getElementById('revTitle').value='';document.getElementById('revPlayVal').value='';document.getElementById('revLikeVal').value='';document.getElementById('revFanVal').value='';renderReview();toast('数据已录入');
+}
+function renderReview(){
+  var list=get('review',[]);var totalPlay=list.reduce(function(s,d){return s+d.play;},0);
+  var totalFan=list.reduce(function(s,d){return s+d.fan;},0),totalLike=list.reduce(function(s,d){return s+d.like;},0);
+  document.getElementById('revCount').textContent=list.length;document.getElementById('revFan').textContent=fmtNum(totalFan);
+  document.getElementById('revPlay').textContent=fmtNum(totalPlay);document.getElementById('revLike').textContent=fmtNum(totalLike);
+  // 指标进度条
+  var goal=get('revGoal',{play:10000,fan:1000,like:500,pub:10});
+  var barPlay=goal.play?Math.min(100,Math.round(totalPlay/goal.play*100)):0;
+  var barFan=goal.fan?Math.min(100,Math.round(totalFan/goal.fan*100)):0;
+  var barLike=goal.like?Math.min(100,Math.round(totalLike/goal.like*100)):0;
+  var barPub=goal.pub?Math.min(100,Math.round(list.length/goal.pub*100)):0;
+  document.getElementById('barPlay').style.width=barPlay+'%';document.getElementById('barPlayVal').textContent=barPlay+'%';
+  document.getElementById('barFan').style.width=barFan+'%';document.getElementById('barFanVal').textContent=barFan+'%';
+  document.getElementById('barLike').style.width=barLike+'%';document.getElementById('barLikeVal').textContent=barLike+'%';
+  document.getElementById('barPub').style.width=barPub+'%';document.getElementById('barPubVal').textContent=barPub+'%';
+  // 列表
+  var box=document.getElementById('reviewList');if(!list.length){box.innerHTML='<div class="empty">暂无数据</div>';return;}
+  box.innerHTML='<div style="margin-top:8px;">'+list.slice(0,10).map(function(d,i){return '<div class="list-item"><div style="flex:1;"><div class="list-item-title">'+esc(d.title)+'</div><div class="list-item-sub">播放 '+fmtNum(d.play)+' · 点赞 '+fmtNum(d.like)+' · 涨粉 +'+d.fan+' · '+d.date+'</div></div><span class="check-del" onclick="delReview('+i+')">×</span></div>';}).join('')+'</div>';
+}
+function delReview(i){var l=get('review',[]);l.splice(i,1);set('review',l);renderReview();}
+function fmtNum(n){if(n>=10000)return (n/10000).toFixed(1)+'w';return n;}
+function saveRevSummary(){set('revSummary',{pros:val('revPros'),cons:val('revCons')});toast('总结已保存');}
+function renderReviewSummary(){var s=get('revSummary',{pros:'',cons:''});document.getElementById('revPros').value=s.pros||'';document.getElementById('revCons').value=s.cons||'';}
+function saveRevPlan(){set('revPlan',val('revPlan'));toast('方案已保存');}
+function aiRevPlan(){
+  var box=document.getElementById('revAiBox'),content=document.getElementById('revAiContent');
+  box.style.display='block';content.innerHTML='<div class="ai-loading"><span>AI分析中</span><span class="dots"><span></span><span></span><span></span></span></div>';
+  setTimeout(function(){
+    var review=get('review',[]);var totalPlay=review.reduce(function(s,d){return s+d.play;},0),totalFan=review.reduce(function(s,d){return s+d.fan;},0);
+    var pros=val('revPros'),cons=val('revCons');
+    content.innerHTML='<strong>AI优化建议</strong><br><br>基于本周数据（'+review.length+'条内容，'+fmtNum(totalPlay)+'播放，'+totalFan+'涨粉）：<br><br>1. '+(pros?'继续发挥优势：'+pros:'保持内容质量')+'<br>2. '+(cons?'重点改进：'+cons:'加强内容差异化')+'<br>3. 参考热点趋势调整选题方向<br>4. 优化发布时间窗口<br>5. 增加互动引导提升粉丝黏性';
+  },1200);
+}
+(function(){var s=get('revPlan','');setTimeout(function(){var el=document.getElementById('revPlan');if(el)el.value=s;},0);})();
+
+/* ============ 备忘录 ============ */
+function saveMemo(){var txt=val('memoInput');if(!txt)return;var list=get('memo',[]);list.unshift({text:txt,date:todayStr(),time:nowTime()});set('memo',list);document.getElementById('memoInput').value='';renderMemo();toast('已保存');}
+function delMemo(i){var l=get('memo',[]);l.splice(i,1);set('memo',l);renderMemo();}
+function renderMemo(){var list=get('memo',[]);var box=document.getElementById('memoList');if(!list.length){box.innerHTML='<div class="empty">暂无随手记</div>';return;}box.innerHTML=list.slice(0,15).map(function(d,i){return '<div class="check-item" style="background:var(--bg-soft);"><div style="flex:1;"><div style="font-size:11px;color:var(--ink-3);">'+d.date+' '+d.time+'</div><div style="font-size:13px;color:var(--ink-2);white-space:pre-wrap;margin-top:2px;">'+esc(d.text)+'</div></div><span class="check-del" onclick="delMemo('+i+')">×</span></div>';}).join('');}
+function saveAccount(){var name=val('acctName'),acct=val('acctAccount');if(!name)return;var list=get('accounts',[]);list.push({name:name,account:acct,pwd:val('acctPwd')});set('accounts',list);document.getElementById('acctName').value='';document.getElementById('acctAccount').value='';document.getElementById('acctPwd').value='';renderAccounts();toast('已归档');}
+function delAccount(i){var l=get('accounts',[]);l.splice(i,1);set('accounts',l);renderAccounts();}
+function renderAccounts(){var list=get('accounts',[]);var box=document.getElementById('acctList');if(!list.length){box.innerHTML='<div class="empty">暂无归档记录</div>';return;}box.innerHTML=list.map(function(d,i){return '<div class="list-item"><div style="flex:1;"><div class="list-item-title">'+esc(d.name)+'</div><div class="list-item-sub">账号：'+esc(d.account||'无')+' · '+(d.pwd?'密码已记录':'无密码')+'</div></div><span class="check-del" onclick="delAccount('+i+')">×</span></div>';}).join('');}
+function addShop(){var txt=val('shopInput');if(!txt)return;var list=get('shop',[]);list.push({text:txt,done:false});set('shop',list);document.getElementById('shopInput').value='';renderShop();}
+function toggleShop(i){var l=get('shop',[]);l[i].done=!l[i].done;set('shop',l);renderShop();}
+function delShop(i){var l=get('shop',[]);l.splice(i,1);set('shop',l);renderShop();}
+function renderShop(){var list=get('shop',[]);var box=document.getElementById('shopList');if(!list.length){box.innerHTML='<div class="empty">暂无清单</div>';return;}box.innerHTML=list.map(function(d,i){return '<div class="check-item '+(d.done?'done':'')+'"><div class="check-box" onclick="toggleShop('+i+')"><svg viewBox="0 0 24 24"><polyline points="5,12 10,17 19,7"/></svg></div><div class="check-text">'+esc(d.text)+'</div><span class="check-del" onclick="delShop('+i+')">×</span></div>';}).join('');}
+
+/* ============ 新闻热点 ============ */
+function renderNews(){
+  document.getElementById('newsDate').textContent=todayStr();var now=new Date();var h=now.getHours(),m=now.getMinutes();var mins=h*60+m;var remind=document.getElementById('newsReminder');
+  if(mins>=1140&&mins<1170)remind.innerHTML='<div class="banner banner-warn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg><div>新闻联播即将开始（19:00），记得准时收看</div></div>';
+  else if(mins>=1170&&mins<1200)remind.innerHTML='<div class="banner banner-accent"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M8 20h8"/></svg><div>新闻联播正在播出中，现在去观看吧</div></div>';
+  else remind.innerHTML='';renderHotList();renderNewsList();
+}
+function fetchHot(){
+  var list=[{title:'2026巴黎秋冬高定时装周',heat:'982w'},{title:'国产AI大模型突破',heat:'875w'},{title:'暑期档票房破纪录',heat:'762w'},{title:'新中式穿搭火到海外',heat:'698w'},{title:'00后整顿职场',heat:'654w'},{title:'Citywalk新玩法',heat:'543w'},{title:'极简生活挑战',heat:'487w'},{title:'二手循环经济',heat:'423w'}];
+  set('hotList',list);renderHotList();toast('热点已刷新');
+}
+function renderHotList(){
+  var list=get('hotList',[]);var box=document.getElementById('hotList');if(!list.length){box.innerHTML='<div class="empty">点击刷新获取热点榜单</div>';return;}
+  box.innerHTML=list.map(function(d,i){var cls=i<3?'top'+(i+1):'normal';return '<div class="hot-item"><div class="hot-rank '+cls+'">'+(i+1)+'</div><div class="hot-info"><div class="hot-title">'+esc(d.title)+'</div><div class="hot-meta">实时热点</div></div><div class="hot-heat">'+d.heat+'</div></div>';}).join('');
+}
+function runHotAI(){
+  var box=document.getElementById('hotAiContent');box.innerHTML='<div class="ai-loading"><span>AI分析热点中</span><span class="dots"><span></span><span></span><span></span></span></div>';
+  setTimeout(function(){
+    var hot=get('hotList',[]);if(!hot.length)hot=[{title:'内容创作趋势'}];
+    box.innerHTML='<strong>热点选题方向</strong><br><br>结合当前热点与自媒体趋势：<br><br>方向1：「'+esc(hot[0].title)+'」深度解读<br>标题参考：别只追热点，'+(hot[0].title.length>6?esc(hot[0].title.slice(0,6))+'...':esc(hot[0].title))+'背后你应该知道的3个信号<br><br>方向2：热点+干货组合<br>标题参考：用数据告诉你'+(hot[1]?esc(hot[1].title):'热点趋势')+'的真实情况<br><br>方向3：反常识角度切入<br>标题参考：90%的人都误解了'+(hot[2]?esc(hot[2].title):'这个热点')+'<br><br>建议：优先选择与你定位匹配的热点，用差异化角度切入。';
+  },1200);
+}
+function fetchNews(){
+  var box=document.getElementById('newsList');box.innerHTML='<div class="ai-loading"><span>正在整理今日要闻</span><span class="dots"><span></span><span></span><span></span></span></div>';
+  setTimeout(function(){
+    var news=get('news_'+todayStr(),null);if(!news){news=['【国内】关注民生经济发展新动向','【经济】上半年经济运行数据发布','【科技】科技创新取得新突破','【民生】教育医疗住房保障持续改善','【国际】国际形势复杂多变'];set('news_'+todayStr(),news);}
+    box.innerHTML=news.map(function(n){return '<div style="padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px;color:var(--ink-2);line-height:1.6;">'+esc(n)+'</div>';}).join('');
+  },1000);
+}
+function renderNewsList(){var news=get('news_'+todayStr(),null);var box=document.getElementById('newsList');if(!news){box.innerHTML='<div class="empty">点击"刷新摘要"获取今日要闻</div>';return;}box.innerHTML=news.map(function(n){return '<div style="padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px;color:var(--ink-2);line-height:1.6;">'+esc(n)+'</div>';}).join('');}
+
+/* ============ 健身打卡 ============ */
+var fitType='有氧';
+function selectFitType(t){fitType=t;document.querySelectorAll('#fitTabs .cat-tab').forEach(function(c){c.classList.toggle('active',c.dataset.type===t);});}
+function saveFit(){var dur=num('fitDuration'),cnt=num('fitCount');if(!dur)return;var list=get('fit',[]);list.unshift({type:fitType,dur:dur,cnt:cnt||1,date:todayStr()});set('fit',list);document.getElementById('fitDuration').value='';document.getElementById('fitCount').value='';renderFit();renderFitList();toast('打卡成功');}
+function delFit(i){var l=get('fit',[]);l.splice(i,1);set('fit',l);renderFit();renderFitList();}
+function renderFit(){var list=get('fit',[]);var totalMin=list.reduce(function(s,d){return s+d.dur;},0);var totalTimes=list.reduce(function(s,d){return s+d.cnt;},0);document.getElementById('fitTotalMin').textContent=totalMin;document.getElementById('fitTotalTimes').textContent=totalTimes;}
+function renderFitList(){var list=get('fit',[]);var box=document.getElementById('fitList');if(!list.length){box.innerHTML='<div class="empty">暂无打卡记录</div>';return;}box.innerHTML=list.slice(0,15).map(function(d,i){return '<div class="list-item"><div style="width:6px;height:30px;border-radius:3px;background:var(--accent);margin-right:8px;"></div><div style="flex:1;"><div class="list-item-title">'+d.type+' '+d.dur+'分钟</div><div class="list-item-sub">'+d.cnt+'次 · '+d.date+'</div></div><span class="check-del" onclick="delFit('+i+')">×</span></div>';}).join('');}
+function saveBody(){var w=num('bodyWeight');if(!w)return;var list=get('body',[]);list.unshift({weight:w,waist:num('bodyWaist'),hip:num('bodyHip'),date:todayStr()});set('body',list);document.getElementById('bodyWeight').value='';document.getElementById('bodyWaist').value='';document.getElementById('bodyHip').value='';renderBody();toast('身体数据已记录');}
+function delBody(i){var l=get('body',[]);l.splice(i,1);set('body',l);renderBody();}
+function renderBody(){var list=get('body',[]);var box=document.getElementById('bodyList');if(!list.length){box.innerHTML='<div class="empty">暂无身体数据</div>';return;}box.innerHTML=list.slice(0,10).map(function(d,i){return '<div class="list-item"><div style="flex:1;"><div class="list-item-title">'+d.weight+'kg · 腰'+d.waist+'cm · 臀'+d.hip+'cm</div><div class="list-item-sub">'+d.date+'</div></div><span class="check-del" onclick="delBody('+i+')">×</span></div>';}).join('');}
+function saveDiet(){var meal=document.getElementById('dietMeal').value;var c=val('dietContent');if(!c)return;var list=get('diet',[]);list.unshift({meal:meal,content:c,date:todayStr()});set('diet',list);document.getElementById('dietContent').value='';renderDiet();toast('饮食已记录');}
+function delDiet(i){var l=get('diet',[]);l.splice(i,1);set('diet',l);renderDiet();}
+function renderDiet(){var list=get('diet',[]);var box=document.getElementById('dietList');if(!list.length){box.innerHTML='<div class="empty">暂无饮食记录</div>';return;}box.innerHTML=list.slice(0,10).map(function(d,i){return '<div class="list-item"><div style="flex:1;"><div class="list-item-title">'+d.meal+'</div><div class="list-item-sub" style="white-space:pre-wrap;">'+esc(d.content)+'</div><div class="list-item-sub">'+d.date+'</div></div><span class="check-del" onclick="delDiet('+i+')">×</span></div>';}).join('');}
+
+/* ============ 存钱计划 ============ */
+function saveSaveGoal(){set('saveGoal',{goal:num('saveGoal'),month:num('saveMonth')});renderSave();toast('目标已保存');}
+function addSaved(){var add=num('saveAdd');if(!add)return;var data=get('saveData',{saved:0,history:[]});data.saved+=add;data.history.push({amount:add,date:todayStr(),month:monthStr()});set('saveData',data);document.getElementById('saveAdd').value='';renderSave();var ms=get('milestone',[]);ms.forEach(function(m){if(!m.done&&data.saved>=m.amount&&m.amount)m.done=true;});set('milestone',ms);renderMilestone();toast('存入 ¥'+add);}
+function renderSave(){
+  var g=get('saveGoal',{goal:0,month:0});var data=get('saveData',{saved:0,history:[]});
+  document.getElementById('saveGoal').value=g.goal||'';document.getElementById('saveMonth').value=g.month||'';
+  document.getElementById('saveSaved').textContent='¥'+fmtMoney(data.saved);var diff=Math.max(0,g.goal-data.saved);
+  document.getElementById('saveDiff').textContent='¥'+fmtMoney(diff);var rate=g.goal?Math.min(100,Math.round(data.saved/g.goal*100)):0;
+  document.getElementById('saveProgress').style.width=rate+'%';document.getElementById('saveRate').textContent=rate+'%';
+  // 月度结余
+  var m=monthStr();var monthSaved=data.history.filter(function(h){return h.month===m;}).reduce(function(s,h){return s+h.amount;},0);
+  document.getElementById('saveMonthIn').textContent='¥'+fmtMoney(monthSaved);document.getElementById('saveMonthGoal').textContent='¥'+fmtMoney(g.month||0);
+  var monthDiff=Math.max(0,(g.month||0)-monthSaved);document.getElementById('saveMonthDiff').textContent='¥'+fmtMoney(monthDiff);
+}
+function fmtMoney(n){return n.toLocaleString();}
+function addMilestone(){var txt=val('milestoneInput');if(!txt)return;var list=get('milestone',[]);list.push({text:txt,amount:0,done:false});set('milestone',list);document.getElementById('milestoneInput').value='';renderMilestone();}
+function delMilestone(i){var l=get('milestone',[]);l.splice(i,1);set('milestone',l);renderMilestone();}
+function renderMilestone(){var list=get('milestone',[]);var box=document.getElementById('milestoneList');if(!list.length){box.innerHTML='<div class="empty">添加阶段性小目标</div>';return;}box.innerHTML=list.map(function(d,i){return '<div class="check-item '+(d.done?'done':'')+'"><div class="check-box" style="border-radius:50%;">'+(d.done?'<svg viewBox="0 0 24 24" style="display:block;"><polyline points="5,12 10,17 19,7"/></svg>':'')+'</div><div class="check-text">'+esc(d.text)+'</div><span class="check-del" onclick="delMilestone('+i+')">×</span></div>';}).join('');}
+
+/* ============ 每日记账 ============ */
+var accCat='餐饮';
+function selectAccCat(c){accCat=c;document.querySelectorAll('#accCatTabs .cat-tab').forEach(function(t){t.classList.toggle('active',t.dataset.cat===c);});}
+function addIncome(){var amt=num('incAmount');if(!amt)return;var list=get('account',[]);list.unshift({type:'in',cat:'收入',amount:amt,note:val('incNote'),date:todayStr(),month:monthStr()});set('account',list);document.getElementById('incAmount').value='';document.getElementById('incNote').value='';renderAccount();renderAccList();toast('收入已记录');}
+function addExpense(){var amt=num('expAmount');if(!amt)return;var list=get('account',[]);list.unshift({type:'out',cat:accCat,amount:amt,note:val('expNote'),date:todayStr(),month:monthStr()});set('account',list);document.getElementById('expAmount').value='';document.getElementById('expNote').value='';renderAccount();renderAccList();toast('支出已记录');}
+function delAcc(i){var l=get('account',[]);l.splice(i,1);set('account',l);renderAccount();renderAccList();}
+function renderAccount(){
+  var list=get('account',[]);var m=monthStr();var monthList=list.filter(function(d){return d.month===m;});
+  var inSum=monthList.filter(function(d){return d.type==='in';}).reduce(function(s,d){return s+d.amount;},0);
+  var outSum=monthList.filter(function(d){return d.type==='out';}).reduce(function(s,d){return s+d.amount;},0);
+  document.getElementById('accMonthIn').textContent='¥'+fmtMoney(inSum);document.getElementById('accMonthOut').textContent='¥'+fmtMoney(outSum);
+  document.getElementById('accBalance').textContent='¥'+fmtMoney(inSum-outSum);
+  var g=get('saveGoal',{goal:0,month:0});var banner=document.getElementById('budgetBanner');
+  if(g.month&&outSum>g.month){banner.innerHTML='<div class="banner banner-danger"><svg viewBox="0 0 24 24"><path d="M12 2L1 21h22z"/><path d="M12 9v6M12 17h.01"/></svg><div>本月支出 ¥'+fmtMoney(outSum)+' 已超出预算 ¥'+fmtMoney(g.month)+'</div></div>';}
+  else if(g.month&&outSum>g.month*0.8){banner.innerHTML='<div class="banner banner-warn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg><div>本月支出已达预算 '+Math.round(outSum/g.month*100)+'%</div></div>';}
+  else banner.innerHTML='';
+}
+function renderAccList(){
+  var list=get('account',[]);var box=document.getElementById('accList');if(!list.length){box.innerHTML='<div class="empty">暂无收支记录</div>';return;}
+  box.innerHTML=list.slice(0,30).map(function(d,i){
+    return '<div class="acc-item"><div class="acc-icon">'+(d.type==='in'?'↑':'·')+'</div><div class="acc-info"><div class="acc-note">'+esc(d.note||d.cat)+'</div><div class="acc-cat">'+d.cat+' · '+d.date+'</div></div><div class="acc-amount '+(d.type==='in'?'in':'out')+'">'+(d.type==='in'?'+':'-')+'¥'+fmtMoney(d.amount)+'</div><span class="check-del" onclick="delAcc('+i+')">×</span></div>';
+  }).join('');
+}
+
+/* ============ 工具函数 ============ */
+function esc(s){if(!s)return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+</script>
+</body>
+</html>
